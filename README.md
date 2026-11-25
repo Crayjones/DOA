@@ -1,0 +1,107 @@
+# CPU Job Scheduling
+
+**Team:** Kenny, Cameron, and Rolan
+
+We compare three ways to order CPU jobs on one processor so that the
+**average waiting time** is as low as possible: brute force, Shortest Job
+First (SJF), and a genetic algorithm. See [`proposal.md`](proposal.md).
+
+All jobs arrive at time 0, their run times are known, and they run to
+completion without interruption.
+
+## Files
+
+| File | What it does |
+|------|--------------|
+| `generate_data.py` | Makes random job sets and saves them in `data/` |
+| `pwa_data.py` | Downloads a Parallel Workloads Archive log and turns it into job sets in `data/` |
+| `main.py` | Loads job sets, runs every algorithm, and prints or saves the results |
+| `algorithms/brute_force.py` | `brute_force(jobs)` (Kenny) |
+| `algorithms/sjf.py` | `sjf(jobs)` (Cameron) |
+| `algorithms/genetic.py` | `genetic(jobs, seed=0)` (Rolan) |
+| `proposal.md` | Project proposal |
+
+## Data format
+
+Each file in `data/` is JSON. `jobs` is a list of burst times in seconds, and
+job `i` takes `jobs[i]` seconds:
+
+```json
+{"n": 3, "seed": 1, "jobs": [8, 2, 5]}
+```
+
+## Algorithm format
+
+Each algorithm has its own file in `algorithms/` and is imported into `main.py`. It is a function that:
+
+- **takes** `jobs`, the list of burst times, and
+- **returns** the job indices in the order they run.
+
+```python
+sjf([8, 2, 5])   # -> [1, 2, 0]
+```
+
+`main.py` times each function, checks that every job is scheduled exactly
+once, and computes the average waiting time with `average_wait`.
+
+## Getting data
+
+There are two ways to get job sets. Both save JSON files in `data/` in the
+format above, so `main.py` handles them the same way. We use both: generated
+data for clean scaling tests, and real data to check that the results hold
+on real workloads.
+
+### Option 1: Generate random jobs
+
+```bash
+python3 generate_data.py --sizes 4 6 8 10 --seeds 1 2 3
+```
+
+- `--sizes`: how many jobs are in each set. Each size gets its own file.
+- `--seeds`: makes different random sets of each size. The same seed always
+  gives the same jobs, so everyone can test on identical data.
+- `--min` / `--max`: the range of job lengths in seconds (default 1–100).
+
+This writes files like `data/jobs_n8_seed1.json`.
+
+### Option 2: Real jobs from the Parallel Workloads Archive
+
+```bash
+python3 pwa_data.py --list                                     # see available logs
+python3 pwa_data.py SDSC-SP2-1998-4.2-cln --sizes 4 6 8 10     # make job sets
+```
+
+The first time you use a log, the script downloads it from the Wayback
+Machine into `traces/`. The archive's own site
+(<https://www.cs.huji.ac.il/labs/parallel/workload/logs.html>) blocks
+scripts. If you already have a log file, pass its path instead of a name.
+Both `.swf` and `.swf.gz` files work.
+
+This writes files like `data/pwa_SDSC-SP2-1998-4.2-cln_n8_off0.json`.
+
+- We use only each job's run time (the 4th number on each line) and skip jobs
+  with no run time.
+- Use `--offset` to take a different slice of the log.
+- Prefer logs ending in `-cln`. Those are the archive's cleaned versions.
+- `traces/` is not committed, because the logs are large.
+
+## Running
+
+```bash
+python3 main.py <algorithm> <data files...>
+```
+
+`<algorithm>` is `brute_force`, `sjf`, `genetic`, or `all`.
+
+```bash
+python3 main.py sjf data/jobs_n8_seed1.json          # one algorithm, one file
+python3 main.py brute_force data/*.json              # one algorithm, every file
+python3 main.py all data/*.json                      # compare all three
+python3 main.py all data/*.json --out results.csv    # also save a CSV
+```
+
+For each file, `main.py` prints the average waiting time and how long the
+algorithm took. Brute force is skipped when a job set has more than 10 jobs,
+because it would have to check n! orders.
+
+Requires Python 3 with no extra packages.
