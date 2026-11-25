@@ -41,6 +41,40 @@ Each algorithm has its own file in `algorithms/` and is imported into `main.py`.
 sjf([8, 2, 5])   # -> [1, 2, 0]
 ```
 
+### Expected input and output
+
+Use these to check your algorithm. Brute force and SJF must reach the
+optimal average wait shown here. The genetic algorithm must always return a
+valid schedule (every index exactly once) and should get close to the optimal wait.
+
+| Input `jobs` | Example output (job indices) | Optimal average wait |
+|---|---|---:|
+| `[]` | `[]` | 0 |
+| `[5]` | `[0]` | 0 |
+| `[8, 2, 5]` | `[1, 2, 0]` | 3 |
+| `[1, 2, 3, 4, 5]` | `[0, 1, 2, 3, 4]` | 4 |
+| `[5, 4, 3, 2, 1]` | `[4, 3, 2, 1, 0]` | 4 |
+| `[5, 5, 5, 5]` | `[0, 1, 2, 3]` (any order) | 7.5 |
+| `[1, 1, 2, 2]` | `[0, 1, 2, 3]` | 1.75 |
+| `[1, 1, 1000]` | `[0, 1, 2]` | 1 |
+
+Worked example for `[8, 2, 5]`. The order `[1, 2, 0]` runs the 2s job, then
+the 5s job, then the 8s job:
+
+| Runs | Job | Burst | Starts at (= wait) |
+|---:|---:|---:|---:|
+| 1st | 1 | 2 | 0 |
+| 2nd | 2 | 5 | 2 |
+| 3rd | 0 | 8 | 7 |
+
+Average wait = (0 + 2 + 7) / 3 = **3**.
+
+Notes:
+- Return **indices**, not burst times. Return `[1, 2, 0]`, not `[2, 5, 8]`.
+- Don't change the input list. Copy it first if you need to sort it.
+- When jobs have the same length, any order among them is correct, so the
+  tests check the average wait, not the exact order.
+
 `main.py` times each function, checks that every job is scheduled exactly
 once, and computes the average waiting time with `average_wait`.
 

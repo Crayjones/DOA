@@ -27,6 +27,8 @@ from algorithms.sjf import sjf
 
 def average_wait(jobs, order):
     """Average time each job waits before it starts."""
+    if not order:
+        return 0
     clock = 0
     total_wait = 0
     for i in order:
