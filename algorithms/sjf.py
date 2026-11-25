@@ -14,6 +14,4 @@ def sjf(jobs):
 
     Return indices, not burst times, and don't modify `jobs`.
     """
-    # Sort the job indices by burst time, shortest first. Python's sort is
-    # stable, so jobs with equal burst times keep their original order.
-    return sorted(range(len(jobs)), key=lambda i: jobs[i])
+    return NotImplementedError
