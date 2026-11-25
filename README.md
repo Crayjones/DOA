@@ -138,4 +138,23 @@ For each file, `main.py` prints the average waiting time and how long the
 algorithm took. Brute force is skipped when a job set has more than 10 jobs,
 because it would have to check n! orders.
 
+## Testing
+
+```bash
+python3 -m unittest discover -s tests -v      # every test
+python3 -m unittest tests.test_sjf -v         # one algorithm
+```
+
+| File | What it checks |
+|------|----------------|
+| `tests/common.py` | Shared job sets and checks. Every test file uses these. |
+| `tests/test_sjf.py` | SJF: valid and optimal |
+| `tests/test_brute_force.py` | Brute force: valid and optimal (small sets only) |
+| `tests/test_genetic.py` | Genetic: valid, same seed gives the same result, never beats optimal |
+| `tests/test_all.py` | The algorithms agree with each other |
+
+The random job sets use fixed seeds, so every run tests the same jobs.
+Tests for an algorithm that still raises `NotImplementedError` are skipped,
+not failed.
+
 Requires Python 3 with no extra packages.
