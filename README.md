@@ -15,7 +15,9 @@ completion without interruption.
 |------|--------------|
 | `generate_data.py` | Makes random job sets and saves them in `data/` |
 | `pwa_data.py` | Downloads a Parallel Workloads Archive log and turns it into job sets in `data/` |
-| `main.py` | Loads job sets, runs every algorithm, and prints or saves the results |
+| `main.py` | Quick check: runs algorithms on job files you choose and prints the results |
+| `benchmark.py` | Full experiment: runs every algorithm on every dataset and saves the results |
+| `datasets/` | The exact job sets used in the experiment (made by `benchmark.py`) |
 | `algorithms/brute_force.py` | `brute_force(jobs)` (Kenny) |
 | `algorithms/sjf.py` | `sjf(jobs)` (Cameron) |
 | `algorithms/genetic.py` | `genetic(jobs, seed=0)` (Rolan) |
@@ -150,6 +152,46 @@ python3 main.py all data/*.json --out results.csv    # also save a CSV
 For each file, `main.py` prints the average waiting time and how long the
 algorithm took. Brute force is skipped when a job set has more than 10 jobs,
 because it would have to check n! orders.
+
+## Benchmarking
+
+```bash
+python3 benchmark.py                          # full experiment
+python3 benchmark.py --sizes 3 5 8 --no-real  # quick run: a few sizes, generated data only
+```
+
+`benchmark.py` runs the whole experiment:
+
+1. **Builds the datasets** and saves them in `datasets/`, so every algorithm
+   gets exactly the same jobs:
+   - `uniform`: random burst times from 1 to 100 seconds
+     (`generate_data.py`, seeds 1–5).
+   - `real`: run times from the SDSC-SP2-1998-4.2-cln log. Seed `s` uses
+     the jobs starting at position `s × 1000` in the log.
+   - Sizes: 3, 5, 7, 8, 9, 10, 25, 50, 100, 250, and 500 jobs.
+2. **Times each algorithm**, counting only the algorithm call (not file
+   loading or printing). Runs shorter than 0.01 s are repeated up to 25
+   times and the median is kept, because one very short timing is mostly noise.
+3. **Runs the genetic algorithm 10 times per dataset**, using seeds 1–10.
+4. **Skips brute force above 10 jobs** (10! = 3,628,800 orders). Skipped runs
+   are still recorded in the CSV with the status `skipped_too_large`.
+5. **Compares every schedule with the optimal average wait**, which is found
+   by sorting jobs shortest first.
+
+Results are saved to `results/raw_data/benchmarks.csv`, one row per run:
+
+| Column | Meaning |
+|--------|---------|
+| `algorithm`, `dataset_id`, `distribution`, `n` | What was run, on which dataset |
+| `dataset_seed`, `trial`, `algorithm_seed` | Seeds, so any run can be repeated |
+| `status` | `ok`, `invalid`, `skipped_too_large`, or `not_implemented` |
+| `runtime_sec`, `timing_runs` | Median runtime, and how many runs it is the median of |
+| `avg_wait`, `optimal_wait`, `error_pct`, `optimal_found` | Solution quality |
+| `valid_schedule` | Every job was scheduled exactly once |
+| `evaluations` | Orders checked (n! for brute force; blank for the others) |
+
+The computer, Python version, and settings used are saved in
+`results/raw_data/environment.txt`.
 
 ## Testing
 
