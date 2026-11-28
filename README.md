@@ -50,12 +50,33 @@ Everyone contributed to the results analysis and the presentation.
 
 ### 2. Genetic algorithm (Rolan): `algorithms/genetic.py`
 
-> **TODO (Rolan):** Explain: how one schedule is represented (a permutation
-> of job indices), the fitness function (average waiting time, lower is
-> better), how selection, crossover, and mutation work and how they keep
-> every schedule valid (each job exactly once), the parameters (population
-> size, generations, mutation rate), when it stops, and how the `seed`
-> makes runs repeatable. It does not guarantee the optimal order.
+**Representation.** One candidate schedule is stored as *random keys*: a
+number between 0 and 1 for each job. The schedule runs the jobs in
+increasing order of their key, so the job with the smallest key goes first.
+Because the genome is just a list of numbers, it can be crossed over and
+mutated, and any list of keys decodes to a valid schedule, so no repair step
+is ever needed. Fitness is the schedule's total waiting time, which is the
+average waiting time multiplied by n, so lower is better.
+
+**How it breeds new schedules.** Each generation keeps the 2 best
+chromosomes unchanged (elitism), then fills the rest of the population with
+children. A parent is chosen by tournament selection: pick `TOURNAMENT_SIZE`
+(3) chromosomes at random and keep the fittest. Two parents are combined by
+uniform crossover, where each of the child's keys is copied from one parent
+or the other at random. With probability 0.3 the child is then mutated by
+adding a small random amount (standard deviation 0.15) to 5% of its keys,
+which moves those jobs to a different place in the schedule. Since
+crossover and mutation only change key values, every individual still
+decodes to a permutation of the job indices.
+
+**Parameters and stopping.** A population of `POPULATION_SIZE` = 40 runs for
+`GENERATIONS` = 300 generations, then the best schedule found is returned;
+the cost per generation is dominated by sorting the keys, O(population × n
+log n). All randomness comes from `random.Random(seed)`, so the same seed on
+the same jobs always gives the same schedule. The algorithm never checks
+whether a schedule is optimal, and it does not know that shortest-first is
+best, so it may return a suboptimal order: how close it gets is measured by
+the benchmark.
 
 ### 3. Shortest Job First, greedy (Cameron): `algorithms/sjf.py`
 
