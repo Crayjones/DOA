@@ -4,7 +4,7 @@
 
 We compare three ways to order CPU jobs on one processor so that the
 **average waiting time** is as low as possible: brute force, Shortest Job
-First (SJF), and a genetic algorithm. See [`proposal.md`](proposal.md).
+First (SJF), and a genetic algorithm. See [`docs/proposal.md`](docs/proposal.md).
 
 All jobs arrive at time 0, their run times are known, and they run to
 completion without interruption.
@@ -19,7 +19,11 @@ completion without interruption.
 | `algorithms/brute_force.py` | `brute_force(jobs)` (Kenny) |
 | `algorithms/sjf.py` | `sjf(jobs)` (Cameron) |
 | `algorithms/genetic.py` | `genetic(jobs, seed=0)` (Rolan) |
-| `proposal.md` | Project proposal |
+| `tests/` | Automated tests. Every algorithm is tested on the same job sets (see [Testing](#testing)) |
+| `results/raw_data/` | Benchmark results (CSV) |
+| `results/graphs/` | Graphs made from the benchmark results |
+| `docs/proposal.md` | Project proposal |
+| `docs/references.md` | Sources, dataset, and dependencies |
 
 ## Data format
 
