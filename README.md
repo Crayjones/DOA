@@ -109,11 +109,20 @@ python3 pwa_data.py --list                                     # see available l
 python3 pwa_data.py SDSC-SP2-1998-4.2-cln --sizes 4 6 8 10     # make job sets
 ```
 
-The first time you use a log, the script downloads it from the Wayback
-Machine into `traces/`. The archive's own site
-(<https://www.cs.huji.ac.il/labs/parallel/workload/logs.html>) blocks
-scripts. If you already have a log file, pass its path instead of a name.
-Both `.swf` and `.swf.gz` files work.
+`--list` shows all 60 logs on the archive's
+[logs page](https://www.cs.huji.ac.il/labs/parallel/workload/logs.html).
+The first time you use a log, the script downloads it into `traces/`,
+trying these in order until one works:
+
+1. The archive, using Python. The archive often refuses this.
+2. The archive, using your system's `curl` command (`curl.exe` on Windows
+   10 and later; macOS and most Linux systems already have `curl`).
+3. The Wayback Machine's copy of the archive.
+4. If all three fail, it prints a direct link. Download the file in your
+   browser, save it in `traces/`, and pass its path to the script.
+
+If you already have a log file, pass its path instead of a name. Both `.swf`
+and `.swf.gz` files work.
 
 This writes files like `data/pwa_SDSC-SP2-1998-4.2-cln_n8_off0.json`.
 
