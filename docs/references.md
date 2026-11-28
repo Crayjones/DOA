@@ -36,7 +36,10 @@ run time (field 4 of the Standard Workload Format).
 
 ## Software and dependencies
 
-- Python 3 standard library only (`argparse`, `csv`, `json`, `random`,
-  `time`, `unittest`, `gzip`, `urllib`).
+- Python 3 standard library (`argparse`, `csv`, `json`, `random`,
+  `time`, `unittest`, `gzip`, `urllib`) for the algorithms, data, tests,
+  and benchmark.
+- Matplotlib (<https://matplotlib.org>), used only by `visualize.py` to draw
+  the graphs.
 - All three scheduling algorithms are our own code. No third-party
   scheduling or sorting libraries are used.

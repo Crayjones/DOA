@@ -17,6 +17,8 @@ completion without interruption.
 | `pwa_data.py` | Downloads a Parallel Workloads Archive log and turns it into job sets in `data/` |
 | `main.py` | Quick check: runs algorithms on job files you choose and prints the results |
 | `benchmark.py` | Full experiment: runs every algorithm on every dataset and saves the results |
+| `visualize.py` | Makes the graphs in `results/graphs/` from the benchmark results |
+| `requirements.txt` | Python packages needed for the graphs (`matplotlib`) |
 | `datasets/` | The exact job sets used in the experiment (made by `benchmark.py`) |
 | `algorithms/brute_force.py` | `brute_force(jobs)` (Kenny) |
 | `algorithms/sjf.py` | `sjf(jobs)` (Cameron) |
@@ -193,6 +195,26 @@ Results are saved to `results/raw_data/benchmarks.csv`, one row per run:
 The computer, Python version, and settings used are saved in
 `results/raw_data/environment.txt`.
 
+## Graphs
+
+```bash
+pip install -r requirements.txt    # once; installs matplotlib
+python3 visualize.py
+```
+
+`visualize.py` reads `results/raw_data/benchmarks.csv` and saves:
+
+| File | Shows |
+|------|-------|
+| `results/graphs/runtime.png` | Median runtime against the number of jobs (log scales) |
+| `results/graphs/error.png` | Mean % above the optimal average wait against the number of jobs |
+| `results/graphs/genetic_success.png` | % of genetic runs that found the optimal schedule |
+| `results/raw_data/summary.csv` | The numbers behind every point on the graphs |
+
+Each graph has one panel for uniform data and one for real data. Every point
+summarizes all datasets of that size: 5 datasets, and for the genetic
+algorithm 10 trials on each.
+
 ## Testing
 
 ```bash
@@ -212,4 +234,4 @@ The random job sets use fixed seeds, so every run tests the same jobs.
 Tests for an algorithm that still raises `NotImplementedError` are skipped,
 not failed.
 
-Requires Python 3 with no extra packages.
+Requires Python 3. Only the graphs need an extra package (`matplotlib`, see `requirements.txt`).
