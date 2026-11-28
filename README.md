@@ -1,13 +1,148 @@
 # CPU Job Scheduling
 
-**Team:** Kenny, Cameron, and Rolan
+Comparing brute force, Shortest Job First (greedy), and a genetic algorithm
+for ordering CPU jobs on one processor. CSC 2400, Design of Algorithms.
 
-We compare three ways to order CPU jobs on one processor so that the
-**average waiting time** is as low as possible: brute force, Shortest Job
-First (SJF), and a genetic algorithm. See [`docs/proposal.md`](docs/proposal.md).
+## Project overview
 
-All jobs arrive at time 0, their run times are known, and they run to
-completion without interruption.
+**Problem.** A single processor has a set of jobs to run. Each job has a
+known **burst time**: how many seconds it needs the CPU. The jobs can run in
+any order, one at a time. The question is which order to run them in.
+
+- **Input:** a list of burst times, e.g. `[8, 2, 5]`. Job `i` takes `jobs[i]` seconds.
+- **Output:** the order to run the jobs in, as a list of job indices, e.g. `[1, 2, 0]`.
+- **Valid solution:** every job appears exactly once.
+- **Optimal solution:** the order with the **lowest average waiting time**,
+  where a job's waiting time is how long it waits before it starts.
+
+For `[8, 2, 5]`, running the jobs in the given order makes them wait 0, 8,
+and 10 seconds (average 6). Running them shortest first, `[1, 2, 0]`, makes
+them wait 0, 2, and 7 seconds (average 3), which is optimal.
+
+**Assumptions.** All jobs arrive at time 0, their burst times are known in
+advance, and each job runs to completion without interruption. Context
+switching and other overhead are ignored.
+
+**Research question.** As the number of jobs grows, how do the three
+algorithms compare in the time needed to find a schedule, and how often does
+the genetic algorithm find a schedule as good as the optimal one? See
+[`docs/proposal.md`](docs/proposal.md).
+
+## Team
+
+| Member | Responsibilities |
+|--------|------------------|
+| Kenny | Brute force algorithm |
+| Rolan | Genetic algorithm |
+| Cameron | SJF (greedy) algorithm |
+
+Everyone contributed to the results analysis and the presentation.
+
+## Algorithms
+
+### 1. Brute force (Kenny): `algorithms/brute_force.py`
+
+> **TODO (Kenny):** In 3–5 sentences, explain: how it generates every
+> possible order (n! of them), how it scores each order (average waiting
+> time) and keeps the best, why it always finds the optimal order, and its
+> time complexity, O(n × n!). Say that the benchmark only runs it up to 10
+> jobs (10! = 3,628,800 orders).
+
+### 2. Genetic algorithm (Rolan): `algorithms/genetic.py`
+
+> **TODO (Rolan):** Explain: how one schedule is represented (a permutation
+> of job indices), the fitness function (average waiting time, lower is
+> better), how selection, crossover, and mutation work and how they keep
+> every schedule valid (each job exactly once), the parameters (population
+> size, generations, mutation rate), when it stops, and how the `seed`
+> makes runs repeatable. It does not guarantee the optimal order.
+
+### 3. Shortest Job First, greedy (Cameron): `algorithms/sjf.py`
+
+**Rule:** always run the shortest remaining job next.
+
+This is a greedy algorithm: at each step it makes the choice that looks best
+right now (the shortest job) and never reconsiders it. Repeatedly picking the
+shortest remaining job is the same as sorting the jobs by burst time, so SJF
+sorts the job indices by burst time and returns them in that order.
+
+**Why it is optimal.** A job's burst time is added to the waiting time of
+every job that runs after it, so long jobs should go last. If a longer job
+ever runs directly before a shorter one, swapping them lowers the shorter
+job's wait by more than it raises the longer one's, so the average wait goes
+down. The only order that cannot be improved this way is shortest first.
+This holds under our assumptions (all jobs arrive together and none is
+interrupted).
+
+**Implementation.** We sort with our own merge sort, not Python's built-in
+`sorted()`, so all three algorithms are plain Python and their runtimes can
+be compared fairly. `merge_sort` splits the list of job indices in half,
+sorts each half, and `merge` combines the two sorted halves by repeatedly
+taking the index with the shorter burst time. Ties keep their original order.
+
+**Time complexity:** O(n log n), from the merge sort.
+
+## Example run
+
+`main.py` runs algorithms on job files and prints each result:
+
+```bash
+python3 generate_data.py --sizes 8 --seeds 1
+python3 main.py all data/jobs_n8_seed1.json
+```
+
+The job file `data/jobs_n8_seed1.json`:
+
+```json
+{"n": 8, "seed": 1, "jobs": [18, 73, 98, 9, 33, 16, 64, 98]}
+```
+
+Output:
+
+```text
+data/jobs_n8_seed1.json (8 jobs)
+  brute_force  not implemented yet
+  sjf          avg wait    102.125   time 0.000008s
+  genetic      not implemented yet
+```
+
+SJF returns the order `[3, 5, 0, 4, 6, 1, 2, 7]`: the 9-second job first,
+then 16, 18, 33, 64, 73, 98, 98.
+
+> **TODO:** Rerun the commands above once all three algorithms are done and
+> paste in the new output.
+
+## Experimental results
+
+*Work in progress.* The experiment is run with:
+
+```bash
+python3 benchmark.py     # writes results/raw_data/benchmarks.csv
+python3 visualize.py     # writes results/graphs/*.png
+```
+
+- Raw results: [`results/raw_data/benchmarks.csv`](results/raw_data/)
+- Summary table: [`results/raw_data/summary.csv`](results/raw_data/)
+- Graphs: [`results/graphs/`](results/graphs/)
+- How the experiment works: see [Benchmarking](#benchmarking)
+
+> **TODO:** After running the benchmark, summarize the main findings here in
+> a few sentences and embed the graphs.
+
+## Building and running
+
+Python 3 (tested with 3.9). Nothing needs compiling. Run every command from
+the repository's root folder.
+
+```bash
+pip install -r requirements.txt            # matplotlib, only needed for the graphs
+python3 -m unittest discover -s tests -v   # check all algorithms
+python3 benchmark.py                       # run the experiment
+python3 visualize.py                       # make the graphs
+```
+
+To try one algorithm on one job set, see [Example run](#example-run) and
+[Running](#running).
 
 ## Files
 
@@ -235,3 +370,37 @@ Tests for an algorithm that still raises `NotImplementedError` are skipped,
 not failed.
 
 Requires Python 3. Only the graphs need an extra package (`matplotlib`, see `requirements.txt`).
+
+## References
+
+Full citations, with what each source was used for, are in
+[`docs/references.md`](docs/references.md):
+
+- Arpaci-Dusseau & Arpaci-Dusseau, *Operating Systems: Three Easy Pieces*,
+  "Scheduling: Introduction" (why SJF is optimal under our assumptions)
+- Morin, *Open Data Structures*, Merge-Sort (the sort used by SJF)
+- Li, Hsu & Chang (2014), genetic algorithm for single-machine scheduling
+- Feitelson, Tsafrir & Krakov (2014), the Parallel Workloads Archive (real job data)
+
+All algorithm code is our own. The only third-party package is Matplotlib,
+used for the graphs.
+
+## Generative AI statement
+
+We used **Claude (Anthropic)**, through Claude Code, as a coding and writing
+assistant. It helped with:
+
+- **Project infrastructure:** the data scripts (`generate_data.py`,
+  `pwa_data.py`), the runner (`main.py`), the benchmark (`benchmark.py`), and
+  the graph script (`visualize.py`).
+- **Tests:** the shared test data and test files in `tests/`.
+- **SJF:** writing and explaining the merge sort in `algorithms/sjf.py`,
+  which Cameron reviewed and revised.
+- **Documentation:** drafting and editing this README and
+  `docs/references.md`, and checking that the sources are freely available.
+
+> **TODO (Kenny, Rolan):** Add a line for any AI help you used on your
+> algorithm, or write "No generative AI was used for the brute force /
+> genetic algorithm."
+
+We reviewed, tested, and can explain all of the code in this repository.
