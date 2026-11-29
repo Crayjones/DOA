@@ -1,0 +1,28 @@
+The job run times in this folder are taken from the SDSC-SP2-1998-4.2-cln log
+(IBM SP2 at the San Diego Supercomputer Center, April 1998 - April 2000),
+obtained from the Parallel Workloads Archive:
+https://www.cs.huji.ac.il/labs/parallel/workload/
+
+Each file keeps only the positive run times (field 4 of the Standard Workload
+Format) from one slice of the log. See README.md and benchmark.py.
+
+Original copyright notice from the log, preserved as it requires:
+
+  JOBLOG Repository Data Usage Agreement:
+  This Job Trace Repository is brought to you by the HPC Systems
+  group of the San Diego Supercomputer Center (SDSC), which is the
+  leading-edge site of the National Partnership for Advanced
+  Computational Infrastructure (NPACI).
+  The JOBLOG data is Copyright 2000 The Regents of the University of
+  California All Rights Reserved.
+  Permission to use, copy, modify and distribute any part of the
+  JOBLOG data for educational, research and non-profit purposes,
+  without fee, and without a written agreement is hereby granted,
+  provided that this copyright notice is preserved in all copies and
+  all works based on use or analysis of this data is properly
+  referenced in any written or electronic publication.
+
+Acknowledgment: Victor Hazlewood (log), Dror Feitelson (conversion).
+Reference: Feitelson, D. G., Tsafrir, D., & Krakov, D. (2014). Experience
+with using the Parallel Workloads Archive. Journal of Parallel and
+Distributed Computing, 74(10), 2967-2982.

@@ -174,7 +174,7 @@ def error_graph(summary, sizes, path):
                  if series(summary, dist, a, "max_error_pct")[1]
                  and max(series(summary, dist, a, "max_error_pct")[1]) == 0]
         if exact:
-            ax.text(0.02, 0.05, f"{' and '.join(exact)}: always 0% (optimal)",
+            ax.text(0.02, 0.92, f"{' and '.join(exact)}: always 0% (optimal)",
                     transform=ax.transAxes, fontsize=11, color=TEXT)
         ax.set_title(DISTRIBUTIONS[dist], loc="left", color=TEXT)
         ax.set_ylim(bottom=0)

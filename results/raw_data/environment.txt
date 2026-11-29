@@ -1,0 +1,11 @@
+date: 2026-11-29 11:24
+python: 3.9.6
+os: macOS-27.0-arm64-arm-64bit
+machine: arm64 arm
+cpu_count: 10
+command: benchmark.py
+sizes: [3, 5, 7, 8, 9, 10, 25, 50, 100, 250, 500]
+seeds: [1, 2, 3, 4, 5]
+genetic_trials: 10
+max_brute_force_n: 10
+real_log: SDSC-SP2-1998-4.2-cln
