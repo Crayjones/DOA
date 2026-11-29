@@ -33,6 +33,10 @@ Archive: <https://www.cs.huji.ac.il/labs/parallel/workload/>
 Source of our real-world job run times. The archive asks users to cite this
 paper. We use the SDSC-SP2-1998-4.2-cln log and take only each job's positive
 run time (field 4 of the Standard Workload Format).
+The log was provided by the HPC Systems group of the San Diego Supercomputer
+Center (copyright 2000 The Regents of the University of California); its
+copyright notice is kept in `datasets/real/NOTICE.txt`, as the log's usage
+terms require.
 
 ## Software and dependencies
 

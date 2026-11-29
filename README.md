@@ -96,8 +96,9 @@ This holds under our assumptions (all jobs arrive together and none is
 interrupted).
 
 **Implementation.** We sort with our own merge sort, not Python's built-in
-`sorted()`, so all three algorithms are plain Python and their runtimes can
-be compared fairly. `merge_sort` splits the list of job indices in half,
+`sorted()`, so SJF's runtime measures our own Python code. (The genetic
+algorithm does use `sorted()`, which runs in C, to turn keys into an order;
+see [Limitations](#limitations).) `merge_sort` splits the list of job indices in half,
 sorts each half, and `merge` combines the two sorted halves by repeatedly
 taking the index with the shorter burst time. Ties keep their original order.
 
@@ -122,20 +123,101 @@ Output:
 
 ```text
 data/jobs_n8_seed1.json (8 jobs)
-  brute_force  not implemented yet
+  brute_force  avg wait    102.125   time 0.012358s
   sjf          avg wait    102.125   time 0.000008s
-  genetic      not implemented yet
+  genetic      avg wait    102.125   time 0.053716s
 ```
 
-SJF returns the order `[3, 5, 0, 4, 6, 1, 2, 7]`: the 9-second job first,
-then 16, 18, 33, 64, 73, 98, 98.
-
-> **TODO:** Rerun the commands above once all three algorithms are done and
-> paste in the new output.
+All three return the order `[3, 5, 0, 4, 6, 1, 2, 7]`: the 9-second job
+first, then 16, 18, 33, 64, 73, 98, 98. They agree on the schedule, but
+brute force took about 1,500 times longer than SJF, and the genetic algorithm
+about 6,700 times longer. Times vary from run to run.
 
 ## Experimental results
 
-*Work in progress.* The experiment is run with:
+Run on Python 3.9.6, macOS, Apple Silicon (arm64), on 2026-11-29. Every
+number below comes from `results/raw_data/summary.csv`. Runtimes are medians
+over 5 datasets per size; quality figures for the genetic algorithm cover
+50 runs per size (5 datasets × 10 seeds).
+
+### Runtime
+
+![Runtime vs. number of jobs](results/graphs/runtime.png)
+
+| Jobs | Brute force | SJF | Genetic |
+|-----:|------------:|----:|--------:|
+| 8    | 0.013 s | 0.000004 s | 0.054 s |
+| 10   | 1.34 s  | 0.000005 s | 0.057 s |
+| 100  | not run | 0.00008 s  | 0.19 s  |
+| 500  | not run | 0.0005 s   | 0.90 s  |
+
+(Uniform data. Real jobs took the same time within 12%.)
+
+- **Brute force** got about 107 times slower going from 8 to 10 jobs. Its
+  O(n × n!) cost predicts 112 times, so this matches factorial growth. At
+  this rate, 13 jobs would take about 50 minutes per dataset, so we stopped
+  at 10.
+- **SJF** about doubled from 250 to 500 jobs, as expected for an
+  O(n log n) sort. It was the fastest algorithm at every size.
+- **The genetic algorithm** always does the same amount of work (11,440
+  schedule evaluations), so its runtime is nearly flat for small inputs. That
+  made it slower than brute force below about 9 jobs.
+
+### Solution quality
+
+![Distance from optimal](results/graphs/error.png)
+
+![How often the genetic algorithm found the optimum](results/graphs/genetic_success.png)
+
+Brute force and SJF found the optimal schedule in every run. Brute force
+agreed with SJF on all 60 datasets of 10 jobs or fewer.
+
+| Jobs | Genetic found the optimum (uniform / real) | Mean % above optimal (uniform / real) |
+|-----:|:-------------:|:-------------:|
+| 3–10 | 100% / 100% | 0% / 0% |
+| 25   | 94% / 88%   | 0.002% / 0.05% |
+| 50   | 2% / 6%     | 0.01% / 0.01% |
+| 100  | 0% / 0%     | 0.19% / 0.22% |
+| 250  | 0% / 0%     | 1.15% / 4.47% |
+| 500  | 0% / 0%     | 3.46% / 15.2% |
+
+The worst single genetic run at 500 jobs was 4.2% above optimal on uniform
+data and 20.1% on real jobs. At 50 jobs the genetic algorithm rarely found the
+exact optimum, but it came within about 0.01%.
+
+### Was the hypothesis supported?
+
+Yes, on every point. Brute force was always optimal but became impractical
+after about 10 jobs. SJF matched brute force's optimal wait and stayed fast
+(0.5 ms for 500 jobs). The genetic algorithm found the optimum every time up
+to 10 jobs, and its error grew with the number of jobs.
+
+We did not predict that the genetic algorithm's error would be about 4 times
+worse on real jobs at 500 jobs. Real run times are very uneven: in our
+500-job real dataset the longest job is 2,820 times the shortest, and the
+longest 5% of jobs make up 36% of the total time (uniform: 100 times and
+10%). We think this is the cause: one long job placed too early makes every
+job after it wait. We measured the gap but did not run a separate experiment
+to prove the cause.
+
+### Limitations
+
+- SJF is only optimal under our assumptions: all jobs arrive at time 0, run
+  times are known, and no job is interrupted.
+- Brute force was only run up to 10 jobs. Above that, the optimum comes from
+  SJF, which is proven optimal and matched brute force on every smaller
+  dataset.
+- The genetic algorithm's settings (40 schedules, 300 generations) were fixed
+  and not tuned, and it uses Python's built-in `sorted()` (written in C),
+  which makes its runtime a little better than pure Python would be.
+- The real jobs come from a 1998–2000 supercomputer batch log, not a desktop
+  computer.
+- Runtimes were measured in Python on one machine. Different hardware gives
+  different seconds but the same trends.
+
+### Reproducing
+
+The experiment is run with:
 
 ```bash
 python3 benchmark.py     # writes results/raw_data/benchmarks.csv
@@ -146,9 +228,6 @@ python3 visualize.py     # writes results/graphs/*.png
 - Summary table: [`results/raw_data/summary.csv`](results/raw_data/)
 - Graphs: [`results/graphs/`](results/graphs/)
 - How the experiment works: see [Benchmarking](#benchmarking)
-
-> **TODO:** After running the benchmark, summarize the main findings here in
-> a few sentences and embed the graphs.
 
 ## Building and running
 
