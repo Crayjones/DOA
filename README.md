@@ -42,11 +42,11 @@ Everyone contributed to the results analysis and the presentation.
 
 ### 1. Brute force (Kenny): `algorithms/brute_force.py`
 
-> **TODO (Kenny):** In 3–5 sentences, explain: how it generates every
-> possible order (n! of them), how it scores each order (average waiting
-> time) and keeps the best, why it always finds the optimal order, and its
-> time complexity, O(n × n!). Say that the benchmark only runs it up to 10
-> jobs (10! = 3,628,800 orders).
+Every schedule is a permutation of the job indices. Brute force uses itertools.permutations(range(n)) to try all n! orders. It adds up how long every job waits before it begins (`total_wait`, O(n)). Then, it compares the total wait instead of the average wait, which is equivalent to average wait times. The order with the lowest total is chosen, and since it checks every order, it always finds the optimal order.
+This takes O(n*n!) time, so the benchmark is limited up to 10 jobs (10! = 3,628,800 orders)
+
+
+
 
 ### 2. Genetic algorithm (Rolan): `algorithms/genetic.py`
 
@@ -496,11 +496,10 @@ assistant. It helped with:
 - **Tests:** the shared test data and test files in `tests/`.
 - **SJF:** writing and explaining the merge sort in `algorithms/sjf.py`,
   which Cameron reviewed and revised.
+- **Brute Force:** drafting the code, which Kenny used to test and can explain
+- **Genetic algorithm:** Rolan used to test his `genetic.py`
 - **Documentation:** drafting and editing this README and
   `docs/references.md`, and checking that the sources are freely available.
 
-> **TODO (Kenny, Rolan):** Add a line for any AI help you used on your
-> algorithm, or write "No generative AI was used for the brute force /
-> genetic algorithm."
 
 We reviewed, tested, and can explain all of the code in this repository.
